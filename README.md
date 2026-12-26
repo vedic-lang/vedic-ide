@@ -49,10 +49,10 @@ The static site includes the editor bundle. After changing [the editor source](j
 
 👤 **Pt. Prashant Tripathi**
 
-* Website: [ptprashanttripathi.github.io](https://ptprashanttripathi.github.io)
+* Website: [PtPrashantTripathi.github.io](https://PtPrashantTripathi.github.io)
 * Twitter: [@ptprashant09](https://twitter.com/ptprashant09)
-* Github: [@ptprashanttripathi](https://github.com/ptprashanttripathi)
-* LinkedIn: [@ptprashanttripathi](https://linkedin.com/in/ptprashanttripathi)
+* Github: [@PtPrashantTripathi](https://github.com/PtPrashantTripathi)
+* LinkedIn: [@PtPrashantTripathi](https://linkedin.com/in/PtPrashantTripathi)
 
 ## 🤝 Contributing
 
@@ -62,13 +62,13 @@ Contributions, issues and feature requests are welcome!<br />Feel free to check 
 
 Give a ⭐️ if this project helped you!
 
-<a href="https://www.patreon.com/ptprashanttripathi">
+<a href="https://www.patreon.com/PtPrashantTripathi">
   <img src="https://c5.patreon.com/external/logo/become_a_patron_button@2x.png" width="160">
 </a>
 
 ## 📝 License
 
-Copyright © 2022 [Pt. Prashant Tripathi](https://github.com/ptprashanttripathi).<br />
+Copyright © 2022 [Pt. Prashant Tripathi](https://github.com/PtPrashantTripathi).<br />
 This project is [MIT](https://github.com/vedic-lang/vedic-ide/blob/main/LICENSE) licensed.
 
 ***

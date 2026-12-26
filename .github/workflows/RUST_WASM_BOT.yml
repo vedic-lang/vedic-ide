@@ -38,7 +38,7 @@ jobs:
         - name: Upload WASM to Github
           run: |
             git config user.name PtPrashantTripathi
-            git config user.email ptprashanttripathi@outlook.com
+            git config user.email PtPrashantTripathi@outlook.com
             git add .
             git commit -m "[PanditBot] Updating Repos Data $(date +%Y-%m-%d_%H-%M-%S)"
             git push --quiet
