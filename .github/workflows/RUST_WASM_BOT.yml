@@ -39,7 +39,7 @@ jobs:
         env:
           VEDIC_REF: ${{ inputs.vedic_ref }}
         run: |
-          if git diff --quiet -- wasm; then
+          if [ -z "$(git status --porcelain -- wasm)" ]; then
             echo "The Wasm package is already up to date with vedic $VEDIC_REF." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
