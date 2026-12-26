@@ -1,44 +1,56 @@
-# This is a basic workflow to help you get started with Actions
 name: RUST_WASM_BOT
 
-# Controls when the workflow will run
+# Rebuilds the Vedic Wasm package from vedic-lang/vedic and pushes it to a new
+# bot/vedic-wasm-* branch. It never pushes to main: open a pull request from the
+# branch it prints, so the browser smoke test runs before the update is merged.
 on:
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
+    inputs:
+      vedic_ref:
+        description: vedic-lang/vedic branch or tag to build, for example v3.1.2
+        required: true
+        default: main
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: write
+
 jobs:
   build:
     name: "Build Wasm pack"
     runs-on: ubuntu-latest
     steps:
-        - name: Checkout code
-          uses: actions/checkout@master
-          with:
-            fetch-depth: 0 # otherwise, you will failed to push refs to dest repo
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-        - name: Install Rust
-          uses: actions-rs/toolchain@v1
-          with:
-              profile: default
-              toolchain: stable
-              target: x86_64-unknown-linux-gnu
+      - name: Install Rust and wasm-pack
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
 
-        - name: Build WASM
-          shell: bash
-          run: |
-            git clone https://github.com/vedic-lang/vedic.git
-            cd vedic
-            curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
-            wasm-pack build wasm --target no-modules
-            cd ..
-            cp ./vedic/wasm/pkg/* ./wasm
-            rm -rf ./vedic
+      - name: Build Wasm
+        env:
+          VEDIC_REF: ${{ inputs.vedic_ref }}
+        run: |
+          git clone --depth 1 --branch "$VEDIC_REF" https://github.com/vedic-lang/vedic.git "$RUNNER_TEMP/vedic"
+          wasm-pack build "$RUNNER_TEMP/vedic/wasm" --target no-modules
+          cp "$RUNNER_TEMP"/vedic/wasm/pkg/* ./wasm
 
-        - name: Upload WASM to Github
-          run: |
-            git config user.name PtPrashantTripathi
-            git config user.email PtPrashantTripathi@outlook.com
-            git add .
-            git commit -m "[PanditBot] Updating Repos Data $(date +%Y-%m-%d_%H-%M-%S)"
-            git push --quiet
+      - name: Push the update to a bot branch
+        env:
+          VEDIC_REF: ${{ inputs.vedic_ref }}
+        run: |
+          if git diff --quiet -- wasm; then
+            echo "The Wasm package is already up to date with vedic $VEDIC_REF." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          version=$(jq -r .version wasm/package.json)
+          branch="bot/vedic-wasm-$version-$GITHUB_RUN_NUMBER"
+          git config user.name PtPrashantTripathi
+          git config user.email PtPrashantTripathi@outlook.com
+          git switch -c "$branch"
+          git add wasm
+          git commit -m "Update the Wasm package to Vedic $version" \
+            -m "Built with wasm-pack from vedic-lang/vedic $VEDIC_REF."
+          git push origin "$branch"
+          url="https://github.com/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          echo "Open a pull request for the Wasm update: $url" | tee -a "$GITHUB_STEP_SUMMARY"
